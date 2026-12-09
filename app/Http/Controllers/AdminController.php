@@ -17,6 +17,7 @@ class AdminController extends Controller
         return view('admin.dashboard', [
             'totalKaryawan' => User::where('role', 'karyawan')->count(),
             'hadirHariIni' => Attendance::where('date', $today)->whereNotNull('time_in')->count(),
+            'pulangHariIni' => Attendance::where('date', $today)->whereNotNull('time_out')->count(),
             'terlambatHariIni' => Attendance::where('date', $today)->whereNotNull('time_in')->where('status', 'terlambat')->count(),
             'cutiMenunggu' => Leave::where('status', 'pending')->count(),
             'attendances' => Attendance::with('user')->where('date', $today)->whereNotNull('time_in')->latest('time_in')->get(),

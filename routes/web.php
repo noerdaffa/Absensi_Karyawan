@@ -33,6 +33,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 Route::middleware(['auth', 'active', 'role:karyawan'])->group(function () {
     Route::get('/dashboard', [UserController::class, 'dashboard'])->name('karyawan.dashboard');
     Route::post('/absensi/masuk', [AttendanceController::class, 'recordEntry'])->name('attendance.masuk');
+    Route::post('/absensi/pulang', [AttendanceController::class, 'recordExit'])->name('attendance.pulang');
     Route::post('/cuti', [LeaveController::class, 'store'])->name('leaves.store');
 });
 

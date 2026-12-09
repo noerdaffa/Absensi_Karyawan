@@ -44,6 +44,55 @@
     </div>
 </section>
 
+<section class="card mb-4 reveal overflow-hidden" id="absensi-pulang">
+    <div class="card-body p-4 p-lg-5">
+        @php
+            $checkoutShift = $checkoutAttendance?->resolvedShift();
+            $isOvernightCheckout = $checkoutAttendance && $checkoutAttendance->date->isBefore(today());
+        @endphp
+        <div class="row align-items-center g-4">
+            <div class="col-lg">
+                <span class="text-primary fw-bold small text-uppercase" style="letter-spacing:.1em">{{ $isOvernightCheckout ? 'Absensi pulang shift sebelumnya' : 'Absensi pulang hari ini' }}</span>
+                @if ($checkoutAttendance?->time_out)
+                    <h2 class="h4 fw-bold mt-2 mb-2">Absensi pulang Anda sudah tercatat</h2>
+                    <p class="text-muted mb-0">
+                        Waktu pulang <strong>{{ \Carbon\Carbon::parse($checkoutAttendance->time_out)->format('H:i') }} WIB</strong>
+                        @if ($checkoutAttendance->shift_name)
+                            <span class="badge text-bg-primary ms-1">{{ $checkoutAttendance->shift_name }}</span>
+                        @endif
+                        @if ($checkoutStatus = $checkoutAttendance->checkout_status)
+                            <span class="badge text-bg-{{ $checkoutStatus === 'tepat waktu' ? 'success' : 'warning' }}">{{ ucfirst($checkoutStatus) }}</span>
+                        @endif
+                    </p>
+                @elseif ($checkoutAttendance)
+                    <h2 class="h4 fw-bold mt-2 mb-2">Anda belum melakukan absensi pulang</h2>
+                    <p class="text-muted mb-0">
+                        @if ($isOvernightCheckout)
+                            Catat waktu pulang untuk {{ $checkoutShift['name'] ?? 'shift sebelumnya' }} tanggal {{ $checkoutAttendance->date->translatedFormat('d F Y') }} (masuk {{ \Carbon\Carbon::parse($checkoutAttendance->time_in)->format('H:i') }} WIB).
+                        @else
+                            Catat waktu pulang setelah menyelesaikan pekerjaan{{ $checkoutShift ? ' (jadwal pulang '.$checkoutShift['name'].' pukul '.$checkoutShift['end'].' WIB)' : '' }}. Absensi pulang hanya dapat dikirim satu kali dalam sehari.
+                        @endif
+                    </p>
+                @else
+                    <h2 class="h4 fw-bold mt-2 mb-2">Absensi pulang belum tersedia</h2>
+                    <p class="text-muted mb-0">Silakan lakukan absensi masuk terlebih dahulu sebelum mencatat waktu pulang kerja.</p>
+                @endif
+            </div>
+            <div class="col-lg-auto">
+                @php
+                    $checkoutRecorded = (bool) $checkoutAttendance?->time_out;
+                    $checkoutButtonClass = $checkoutRecorded ? 'btn-success' : ($checkoutAttendance ? 'btn-primary' : 'btn-secondary');
+                @endphp
+                <form action="{{ route('attendance.pulang') }}" method="POST">@csrf
+                    <button class="btn {{ $checkoutButtonClass }} btn-lg px-4" type="submit" {{ ! $checkoutAttendance || $checkoutRecorded ? 'disabled' : '' }}>
+                        <i class="bi bi-box-arrow-right me-2"></i>{{ $checkoutRecorded ? 'Absensi pulang tercatat' : 'Absen pulang' }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
 <div class="row g-4">
     <div class="col-lg-5 reveal" id="ajukan-izin"><div class="card h-100"><div class="card-body p-4">
         @if ($attendanceToday?->time_in)
@@ -63,12 +112,12 @@
         @endif
     </div></div></div>
     <div class="col-lg-7 reveal" id="riwayat-absensi"><div class="card h-100"><div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h5 fw-bold mb-0">Riwayat absensi masuk</h2><small class="text-muted">10 catatan terbaru</small></div><i class="bi bi-clock-history text-primary fs-4"></i></div>
-        <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Tanggal</th><th>Jam masuk</th><th>Shift</th><th>Status</th></tr></thead><tbody>
+        <div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h5 fw-bold mb-0">Riwayat absensi</h2><small class="text-muted">10 catatan terbaru</small></div><i class="bi bi-clock-history text-primary fs-4"></i></div>
+        <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Tanggal</th><th>Jam masuk</th><th>Jam pulang</th><th>Shift</th><th>Status</th></tr></thead><tbody>
             @forelse($attendances as $item)
-                <tr><td class="fw-semibold">{{ \Carbon\Carbon::parse($item->date)->translatedFormat('l, d F Y') }}</td><td>{{ $item->time_in ? \Carbon\Carbon::parse($item->time_in)->format('H:i').' WIB' : '—' }}</td><td>{{ $item->shift_name ?: '—' }}</td><td><span class="badge text-bg-{{ $item->status === 'hadir' ? 'success' : ($item->status === 'terlambat' ? 'warning' : 'secondary') }}">{{ ucfirst($item->status) }}</span></td></tr>
+                <tr><td class="fw-semibold">{{ \Carbon\Carbon::parse($item->date)->translatedFormat('l, d F Y') }}</td><td>{{ $item->time_in ? \Carbon\Carbon::parse($item->time_in)->format('H:i').' WIB' : '—' }}</td><td>{{ $item->time_out ? \Carbon\Carbon::parse($item->time_out)->format('H:i').' WIB' : '—' }}</td><td>{{ $item->shift_name ?: '—' }}</td><td><span class="badge text-bg-{{ $item->status === 'hadir' ? 'success' : ($item->status === 'terlambat' ? 'warning' : 'secondary') }}">{{ ucfirst($item->status) }}</span></td></tr>
             @empty
-                <tr><td colspan="4" class="text-center text-muted py-5"><i class="bi bi-calendar-x d-block fs-3 mb-2"></i>Belum ada riwayat absensi.</td></tr>
+                <tr><td colspan="5" class="text-center text-muted py-5"><i class="bi bi-calendar-x d-block fs-3 mb-2"></i>Belum ada riwayat absensi.</td></tr>
             @endforelse
         </tbody></table></div>
     </div></div></div>
