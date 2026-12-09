@@ -37,6 +37,11 @@ class AttendanceTest extends TestCase
         $response = $this->actingAs($employee)->get(route('karyawan.dashboard'));
 
         $response->assertOk()
+            ->assertSee('Normal')
+            ->assertSee('07:00–17:00 WIB')
+            ->assertDontSee('Shift 1')
+            ->assertDontSee('Shift 2')
+            ->assertDontSee('Shift 3')
             ->assertSeeInOrder([
                 'id="absensi-hari-ini"',
                 'Absensi masuk hari ini',
@@ -45,6 +50,24 @@ class AttendanceTest extends TestCase
                 'Absensi pulang belum tersedia',
                 'btn btn-secondary btn-lg px-4',
             ], false);
+    }
+
+    public function test_employee_checking_in_before_normal_shift_start_is_marked_hadir(): void
+    {
+        $employee = $this->createUser();
+        Carbon::setTestNow('2026-12-09 06:45:00');
+
+        $this->actingAs($employee)
+            ->post(route('attendance.masuk'))
+            ->assertSessionHas('success', 'Absensi masuk Shift Normal berhasil dicatat pada 06:45 WIB.');
+
+        $this->assertDatabaseHas('attendances', [
+            'user_id' => $employee->id,
+            'date' => '2026-12-09',
+            'time_in' => '06:45:00',
+            'shift' => 'normal',
+            'status' => 'hadir',
+        ]);
     }
 
     public function test_employee_cannot_check_out_before_checking_in(): void
@@ -83,14 +106,14 @@ class AttendanceTest extends TestCase
             ->from(route('karyawan.dashboard'))
             ->post(route('attendance.pulang'))
             ->assertRedirect(route('karyawan.dashboard'))
-            ->assertSessionHas('success', 'Absensi pulang Shift 1 berhasil dicatat pada 17:05 WIB.');
+            ->assertSessionHas('success', 'Absensi pulang Shift Normal berhasil dicatat pada 17:05 WIB.');
 
         $this->assertDatabaseHas('attendances', [
             'user_id' => $employee->id,
             'date' => '2026-12-09',
             'time_in' => '07:55:00',
             'time_out' => '17:05:00',
-            'shift' => 'shift-1',
+            'shift' => 'normal',
             'status' => 'terlambat',
         ]);
 
@@ -139,6 +162,11 @@ class AttendanceTest extends TestCase
 
     public function test_employee_on_overnight_shift_can_check_out_next_morning(): void
     {
+        config()->set('shifts.items', [
+            ['id' => 'normal', 'name' => 'Normal', 'start' => '07:00', 'end' => '17:00'],
+            ['id' => 'shift-3', 'name' => 'Shift 3', 'start' => '22:00', 'end' => '07:00'],
+        ]);
+
         $employee = $this->createUser();
 
         Carbon::setTestNow('2026-12-09 22:00:00');

@@ -58,7 +58,7 @@ class ShiftSchedule
         $entryAt = $baseDate->copy()->setTimeFromTimeString($timeIn);
         $start = $baseDate->copy()->setTimeFromTimeString($shift['start']);
 
-        if ($start->greaterThan($entryAt)) {
+        if (static::isOvernight($shift) && $start->greaterThan($entryAt)) {
             $start->subDay();
         }
 

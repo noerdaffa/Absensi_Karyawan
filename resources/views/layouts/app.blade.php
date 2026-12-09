@@ -32,13 +32,12 @@
         .shift-live-summary [data-shift-summary] { color:var(--nok-blue); font-weight:700; }
         .shift-live-clock { color:var(--ink); font-size:.82rem; font-variant-numeric:tabular-nums; font-weight:700; white-space:nowrap; }
         .shift-cards-scroll { overflow-x:auto; overscroll-behavior-x:contain; }
-        .shift-cards-row { display:grid; gap:.75rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
+        .shift-cards-row { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); }
         .shift-card { background:var(--surface); border:1px solid var(--border); border-radius:.85rem; min-width:0; padding:.9rem 1rem; transition:background .2s ease,border-color .2s ease; }
         .shift-card.is-current { background:rgba(23,105,194,.06); border-color:var(--nok-blue); }
         .shift-card-heading { align-items:center; display:flex; flex-wrap:wrap; gap:.5rem; justify-content:space-between; }
         .shift-card-heading strong { color:var(--ink); font-size:.9rem; }
         .shift-card-hours { color:var(--nok-blue); font-size:1.1rem; font-variant-numeric:tabular-nums; font-weight:700; margin-top:.8rem; }
-        @media (max-width:767.98px) { .shift-cards-row { grid-template-columns:repeat(3,minmax(210px,1fr)); width:max-content; } }
         @media (max-width:575.98px) { .shift-live-summary { justify-content:space-between; width:100%; gap:.65rem; padding:.65rem .8rem; } .shift-live-clock { font-size:.74rem; } .shift-card { padding:.85rem; } }
         .employee-profile-summary > div:last-child { min-width:0; }
         .employee-profile-details { display:grid; gap:0; }

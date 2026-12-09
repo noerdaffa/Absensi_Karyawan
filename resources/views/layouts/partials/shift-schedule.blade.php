@@ -25,6 +25,10 @@
                 @endforeach
             </div>
         </div>
-        <small class="text-muted d-block mt-2"><i class="bi bi-info-circle me-1"></i>Jika jam shift bertumpang tindih, absensi mengikuti shift dengan jam mulai terbaru.</small>
+        @if (count(config('shifts.items', [])) > 1)
+            <small class="text-muted d-block mt-2"><i class="bi bi-info-circle me-1"></i>Jika jam shift bertumpang tindih, absensi mengikuti shift dengan jam mulai terbaru.</small>
+        @else
+            <small class="text-muted d-block mt-2"><i class="bi bi-info-circle me-1"></i>Absensi masuk setelah jam mulai shift akan tercatat terlambat.</small>
+        @endif
     </div>
 </section>

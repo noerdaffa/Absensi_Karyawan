@@ -25,8 +25,8 @@ class Attendance extends Model
 
     public function resolvedShift(): ?array
     {
-        if ($this->shift) {
-            return ShiftSchedule::find($this->shift);
+        if ($this->shift && ($shift = ShiftSchedule::find($this->shift))) {
+            return $shift;
         }
 
         return $this->time_in ? ShiftSchedule::forTime($this->time_in) : null;

@@ -30,7 +30,7 @@ class AttendanceController extends Controller
             ]
         );
 
-        return back()->with('success', 'Absensi masuk Shift '.$shift['name'].' berhasil dicatat pada '.$now->format('H:i').' WIB.');
+        return back()->with('success', 'Absensi masuk '.$this->shiftLabel($shift['name'] ?? null).' berhasil dicatat pada '.$now->format('H:i').' WIB.');
     }
 
     public function recordExit(Request $request)
@@ -50,8 +50,20 @@ class AttendanceController extends Controller
             'time_out' => $now->format('H:i:s'),
         ]);
 
-        $shiftLabel = $attendance->shift_name ? $attendance->shift_name.' ' : '';
+        $shiftLabel = $this->shiftLabel($attendance->shift_name);
+        $shiftPart = $shiftLabel !== '' ? $shiftLabel.' ' : '';
 
-        return back()->with('success', 'Absensi pulang '.$shiftLabel.'berhasil dicatat pada '.$now->format('H:i').' WIB.');
+        return back()->with('success', 'Absensi pulang '.$shiftPart.'berhasil dicatat pada '.$now->format('H:i').' WIB.');
+    }
+
+    private function shiftLabel(?string $shiftName): string
+    {
+        if (! $shiftName) {
+            return '';
+        }
+
+        return str_starts_with(strtolower($shiftName), 'shift ')
+            ? $shiftName
+            : 'Shift '.$shiftName;
     }
 }
