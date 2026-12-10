@@ -17,19 +17,29 @@ class LeaveController extends Controller
             ->whereNotNull('time_in')
             ->exists();
 
-        if ($alreadyAttendedToday) {
-            return back()->with('error', 'Pengajuan izin, sakit, dan cuti ditutup setelah absensi masuk hari ini. Silakan ajukan kembali besok.');
-        }
+        $allowedTypes = array_keys(Leave::availableTypes($alreadyAttendedToday));
 
         $data = $request->validate([
-            'type' => ['required', Rule::in(['izin', 'sakit', 'cuti'])],
+            'type' => ['required', Rule::in($allowedTypes)],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'reason' => ['required', 'string', 'max:1000'],
+        ], [
+            'type.in' => $alreadyAttendedToday
+                ? 'Setelah absen masuk hari ini, pengajuan hanya tersedia untuk Pulang Duluan.'
+                : 'Jenis pengajuan tidak valid.',
         ]);
 
         $hasOverlappingRequest = $request->user()->leaves()
             ->whereIn('status', ['pending', 'approved'])
+            ->when(
+                $data['type'] === 'pulang_duluan',
+                fn ($query) => $query->where('type', '!=', 'masuk_terlambat')
+            )
+            ->when(
+                $data['type'] === 'masuk_terlambat',
+                fn ($query) => $query->where('type', '!=', 'pulang_duluan')
+            )
             ->whereDate('start_date', '<=', $data['end_date'])
             ->whereDate('end_date', '>=', $data['start_date'])
             ->exists();

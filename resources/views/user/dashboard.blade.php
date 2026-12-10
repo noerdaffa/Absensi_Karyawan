@@ -95,21 +95,38 @@
 
 <div class="row g-4">
     <div class="col-lg-5 reveal" id="ajukan-izin"><div class="card h-100"><div class="card-body p-4">
-        @if ($attendanceToday?->time_in)
-            <div class="d-flex h-100 flex-column justify-content-center">
-                <div class="d-flex align-items-center gap-2 mb-3"><span class="rounded-3 bg-secondary-subtle text-secondary p-2"><i class="bi bi-lock-fill"></i></span><div><h2 class="h5 fw-bold mb-0">Pengajuan ditutup hari ini</h2><small class="text-muted">Izin, sakit, dan cuti sementara tidak tersedia.</small></div></div>
-                <p class="text-muted mb-3">Absensi masuk Anda sudah tercatat. Form pengajuan akan dibuka kembali besok.</p>
-                <span class="badge rounded-pill text-bg-secondary align-self-start"><i class="bi bi-calendar-check me-1"></i>Dibuka kembali besok</span>
+        @php
+            $hasCheckedInToday = (bool) $attendanceToday?->time_in;
+            $leaveTypes = \App\Models\Leave::availableTypes($hasCheckedInToday);
+            $selectedLeaveType = old('type', $hasCheckedInToday ? 'pulang_duluan' : '');
+        @endphp
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="rounded-3 bg-primary-subtle text-primary p-2"><i class="bi bi-send-plus"></i></span>
+            <div>
+                <h2 class="h5 fw-bold mb-0">Pengajuan Izin</h2>
+                <small class="text-muted">{{ $hasCheckedInToday ? 'Setelah absen masuk, pengajuan hanya tersedia untuk Pulang Duluan.' : 'Pengajuan akan ditinjau oleh admin.' }}</small>
             </div>
-        @else
-            <div class="d-flex align-items-center gap-2 mb-3"><span class="rounded-3 bg-primary-subtle text-primary p-2"><i class="bi bi-send-plus"></i></span><div><h2 class="h5 fw-bold mb-0">Ajukan izin atau cuti</h2><small class="text-muted">Pengajuan akan ditinjau oleh admin.</small></div></div>
-            <form action="{{ route('leaves.store') }}" method="POST">@csrf
-                <div class="mb-3"><label class="form-label fw-semibold" for="type">Jenis pengajuan</label><select id="type" name="type" class="form-select @error('type') is-invalid @enderror" required><option value="" disabled {{ old('type') ? '' : 'selected' }}>Pilih jenis</option><option value="izin" @selected(old('type') === 'izin')>Izin</option><option value="sakit" @selected(old('type') === 'sakit')>Sakit</option><option value="cuti" @selected(old('type') === 'cuti')>Cuti</option></select>@error('type')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                <div class="row"><div class="col-sm-6 mb-3"><label class="form-label fw-semibold" for="start_date">Tanggal mulai</label><input id="start_date" type="date" name="start_date" value="{{ old('start_date') }}" class="form-control @error('start_date') is-invalid @enderror" required>@error('start_date')<div class="invalid-feedback">{{ $message }}</div>@enderror</div><div class="col-sm-6 mb-3"><label class="form-label fw-semibold" for="end_date">Tanggal selesai</label><input id="end_date" type="date" name="end_date" value="{{ old('end_date') }}" class="form-control @error('end_date') is-invalid @enderror" required>@error('end_date')<div class="invalid-feedback">{{ $message }}</div>@enderror</div></div>
-                <div class="mb-3"><label class="form-label fw-semibold" for="reason">Alasan</label><textarea id="reason" name="reason" rows="3" class="form-control @error('reason') is-invalid @enderror" placeholder="Jelaskan kebutuhan pengajuan Anda" required>{{ old('reason') }}</textarea>@error('reason')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                <button class="btn btn-primary" type="submit"><i class="bi bi-send-fill me-1"></i>Kirim pengajuan</button>
-            </form>
-        @endif
+        </div>
+        <form action="{{ route('leaves.store') }}" method="POST">@csrf
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="type">Jenis pengajuan</label>
+                <select id="type" name="type" class="form-select @error('type') is-invalid @enderror" required>
+                    @if (! $hasCheckedInToday)
+                        <option value="" disabled {{ $selectedLeaveType ? '' : 'selected' }}>Pilih jenis</option>
+                    @endif
+                    @foreach ($leaveTypes as $value => $label)
+                        <option value="{{ $value }}" @selected($selectedLeaveType === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                @error('type')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+            <div class="row">
+                <div class="col-sm-6 mb-3"><label class="form-label fw-semibold" for="start_date">Tanggal mulai</label><input id="start_date" type="date" name="start_date" value="{{ old('start_date', $hasCheckedInToday ? now()->toDateString() : '') }}" class="form-control @error('start_date') is-invalid @enderror" required>@error('start_date')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-sm-6 mb-3"><label class="form-label fw-semibold" for="end_date">Tanggal selesai</label><input id="end_date" type="date" name="end_date" value="{{ old('end_date', $hasCheckedInToday ? now()->toDateString() : '') }}" class="form-control @error('end_date') is-invalid @enderror" required>@error('end_date')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+            </div>
+            <div class="mb-3"><label class="form-label fw-semibold" for="reason">Alasan</label><textarea id="reason" name="reason" rows="3" class="form-control @error('reason') is-invalid @enderror" placeholder="Jelaskan kebutuhan pengajuan Anda" required>{{ old('reason') }}</textarea>@error('reason')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-send-fill me-1"></i>Kirim pengajuan</button>
+        </form>
     </div></div></div>
     <div class="col-lg-7 reveal" id="riwayat-absensi"><div class="card h-100"><div class="card-body p-4">
         <div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h5 fw-bold mb-0">Riwayat absensi</h2><small class="text-muted">10 catatan terbaru</small></div><i class="bi bi-clock-history text-primary fs-4"></i></div>
@@ -127,7 +144,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h5 fw-bold mb-0">Status pengajuan</h2><small class="text-muted">Pantau perkembangan izin, sakit, atau cuti Anda.</small></div><i class="bi bi-clipboard2-check text-primary fs-4"></i></div>
     <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Jenis</th><th>Periode</th><th>Alasan</th><th>Status</th></tr></thead><tbody>
         @forelse($leaves as $leave)
-            <tr><td class="text-capitalize fw-semibold">{{ $leave->type }}</td><td>{{ \Carbon\Carbon::parse($leave->start_date)->translatedFormat('d F Y') }} – {{ \Carbon\Carbon::parse($leave->end_date)->translatedFormat('d F Y') }}</td><td>{{ $leave->reason }}</td><td><span class="badge text-bg-{{ $leave->status === 'approved' ? 'success' : ($leave->status === 'rejected' ? 'danger' : 'warning') }}">{{ $leave->status === 'pending' ? 'Menunggu' : ucfirst($leave->status) }}</span></td></tr>
+            <tr><td class="fw-semibold">{{ $leave->type_label }}</td><td>{{ \Carbon\Carbon::parse($leave->start_date)->translatedFormat('d F Y') }} – {{ \Carbon\Carbon::parse($leave->end_date)->translatedFormat('d F Y') }}</td><td>{{ $leave->reason }}</td><td><span class="badge text-bg-{{ $leave->status === 'approved' ? 'success' : ($leave->status === 'rejected' ? 'danger' : 'warning') }}">{{ $leave->status === 'pending' ? 'Menunggu' : ucfirst($leave->status) }}</span></td></tr>
         @empty
             <tr><td colspan="4" class="text-center text-muted py-5"><i class="bi bi-inbox d-block fs-3 mb-2"></i>Belum ada pengajuan.</td></tr>
         @endforelse
