@@ -84,7 +84,7 @@
                     </thead>
                     <tbody>
                         @forelse($employees as $employee)
-                            @php($counts = $employee->attendances->countBy('status'))
+                            @php($counts = $employee->report_counts)
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
@@ -95,11 +95,11 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="text-center"><span class="badge text-bg-success">{{ $counts->get('hadir', 0) }}</span></td>
-                                <td class="text-center"><span class="badge text-bg-warning">{{ $counts->get('terlambat', 0) }}</span></td>
-                                <td class="text-center">{{ $counts->get('izin', 0) }}</td>
-                                <td class="text-center">{{ $counts->get('sakit', 0) }}</td>
-                                <td class="text-center">{{ $counts->get('alpa', 0) }}</td>
+                                <td class="text-center"><span class="badge text-bg-success">{{ $counts['hadir'] }}</span></td>
+                                <td class="text-center"><span class="badge text-bg-warning">{{ $counts['terlambat'] }}</span></td>
+                                <td class="text-center">@if ($counts['izin'] > 0)<span class="badge text-bg-info">{{ $counts['izin'] }}</span>@else 0 @endif</td>
+                                <td class="text-center">@if ($counts['sakit'] > 0)<span class="badge text-bg-secondary">{{ $counts['sakit'] }}</span>@else 0 @endif</td>
+                                <td class="text-center">@if ($counts['alpa'] > 0)<span class="badge text-bg-danger">{{ $counts['alpa'] }}</span>@else 0 @endif</td>
                             </tr>
                         @empty
                             <tr>

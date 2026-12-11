@@ -4,68 +4,159 @@
     <meta charset="utf-8">
     <title>Laporan Kehadiran {{ $month }}</title>
     <style>
-        @page { margin: 28px 30px; }
-        body { color:#1d2b45; font-family:DejaVu Sans, sans-serif; font-size:10px; }
-        .header { border-bottom:2px solid #1769c2; margin-bottom:18px; padding-bottom:12px; }
-        .eyebrow { color:#1769c2; font-size:9px; font-weight:bold; letter-spacing:1.2px; text-transform:uppercase; }
-        h1 { color:#0b2468; font-size:20px; margin:5px 0 3px; }
-        .meta { color:#68758a; font-size:10px; }
-        .summary { background:#f1f6fd; border:1px solid #dce7f4; border-radius:6px; color:#36516f; margin-bottom:14px; padding:8px 10px; }
-        table { border-collapse:collapse; width:100%; }
-        th { background:#0b2468; color:#fff; font-size:9px; padding:8px 7px; text-align:left; text-transform:uppercase; }
-        th:not(:first-child), td:not(:first-child) { text-align:center; }
-        td { border-bottom:1px solid #e3eaf3; padding:8px 7px; }
-        tbody tr:nth-child(even) { background:#f8fafd; }
+        @page { margin: 20px 30px 56px; }
+        body { color:#111827; font-family:DejaVu Sans, sans-serif; font-size:10px; line-height:1.45; margin:0; }
+        .letterhead { background:#eceff4; border-bottom:2.5px solid #111827; margin:-20px -30px 18px; padding:14px 28px 12px; }
+        .letterhead-table { border-collapse:collapse; width:100%; }
+        .letterhead-table td { border:0; padding:0; vertical-align:middle; }
+        .letterhead-logo { text-align:left; width:102px; }
+        .letterhead-logo img { display:block; height:auto; width:94px; }
+        .letterhead-body { padding:0 8px; text-align:center; }
+        .letterhead-spacer { width:28px; }
+        .company-name { color:#0b2468; font-size:14.5px; font-weight:bold; letter-spacing:0.4px; margin-bottom:3px; text-transform:uppercase; }
+        .company-desc { color:#1f2937; font-size:8.3px; font-weight:bold; margin-bottom:2px; }
+        .company-address { color:#1f2937; font-size:8.2px; }
+        .doc-heading { margin:4px 0 14px; text-align:center; }
+        .doc-title { font-size:11.5px; font-weight:bold; text-transform:uppercase; }
+        .doc-number { font-size:11px; font-weight:bold; margin-top:2px; }
+        .letter-meta { border-collapse:collapse; margin-bottom:14px; width:100%; }
+        .letter-meta td { border:0; padding:2px 0; vertical-align:top; }
+        .meta-label { width:72px; }
+        .meta-colon { text-align:center; width:14px; }
+        .intro-text { margin:0 0 12px; text-align:justify; text-indent:24px; }
+        .closing-text { margin:12px 0 18px; text-indent:24px; }
+        .report-table { border-collapse:collapse; width:100%; }
+        .report-table th, .report-table td { border:1px solid #374151; padding:6px 7px; }
+        .report-table th { background:#f3f5f8; color:#111827; font-size:9.5px; font-weight:bold; text-align:center; }
+        .report-table td { font-size:9.5px; }
+        .col-no { text-align:center; width:28px; }
+        .col-num { text-align:center; width:54px; }
         .employee-name { font-weight:bold; }
-        .employee-meta { color:#68758a; font-size:8px; margin-top:2px; }
-        .badge { border-radius:10px; display:inline-block; font-weight:bold; min-width:18px; padding:3px 5px; }
-        .badge-success { background:#d8f3e3; color:#146c43; }
-        .badge-warning { background:#fff0c2; color:#8a5a00; }
-        .empty { color:#68758a; padding:22px; text-align:center; }
-        .footer { color:#8793a5; font-size:8px; margin-top:16px; text-align:right; }
+        .employee-meta { color:#4b5563; font-size:8.2px; }
+        .empty { color:#4b5563; padding:16px; text-align:center; }
+        .signature-wrap { border-collapse:collapse; margin-top:10px; width:100%; }
+        .signature-wrap td { border:0; padding:0; vertical-align:top; }
+        .signature-box { text-align:left; width:220px; }
+        .signature-space { height:48px; }
+        .signature-name { font-weight:bold; text-decoration:underline; }
+        .signature-role { color:#374151; font-size:9px; }
+        .page-footer { border-top:1px solid #111827; bottom:-36px; color:#374151; font-size:8px; left:0; padding-top:6px; position:fixed; right:0; text-align:center; }
     </style>
 </head>
 <body>
-    @php($reportPeriod = \Carbon\Carbon::createFromFormat('Y-m', $month)->translatedFormat('F Y'))
-    <div class="header">
-        <div class="eyebrow">Analitik kehadiran</div>
-        <h1>Laporan Kehadiran</h1>
-        <div class="meta">Rekap bulanan untuk {{ $reportPeriod }}</div>
+    @php
+        $monthDate = \Carbon\Carbon::createFromFormat('Y-m', $month);
+        $reportPeriod = $monthDate->translatedFormat('F Y');
+        $romanMonths = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+        $documentNumber = sprintf('HRD/LKK/%s/%s', $romanMonths[$monthDate->month] ?? $monthDate->format('m'), $monthDate->format('Y'));
+        $logoPath = public_path('images/nok-logo-kop.png');
+        $logoDataUri = is_file($logoPath)
+            ? 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath))
+            : null;
+        $printedBy = auth()->user()?->name ?: 'Administrator HRD';
+    @endphp
+
+    <div class="letterhead">
+        <table class="letterhead-table">
+            <tr>
+                <td class="letterhead-logo">
+                    @if ($logoDataUri)
+                        <img src="{{ $logoDataUri }}" alt="Logo PT. NOK Indonesia">
+                    @endif
+                </td>
+                <td class="letterhead-body">
+                    <div class="company-name">PT. NOK INDONESIA</div>
+                    <div class="company-desc">Perusahaan Manufaktur Spare Part Otomotif (Oil Seal, O-Ring, Gasket, Ultra Bush, Chain-Tensioner &amp; Damper)</div>
+                    <div class="company-address">Kawasan Industri MM2100, Jl. Sulawesi II Blok F-3 &amp; F-4, Desa Gandamekar, Kecamatan Cikarang Barat, Kabupaten Bekasi, Jawa Barat</div>
+                </td>
+                <td class="letterhead-spacer"></td>
+            </tr>
+        </table>
     </div>
 
-    <div class="summary">Total karyawan: <strong>{{ $employees->count() }}</strong> &middot; Dokumen dibuat {{ now()->translatedFormat('d F Y, H:i') }}</div>
+    <div class="doc-heading">
+        <div class="doc-title">LAPORAN KEHADIRAN KARYAWAN</div>
+        <div class="doc-number">NOMOR: {{ $documentNumber }}</div>
+    </div>
 
-    <table>
+    <table class="letter-meta">
+        <tr>
+            <td class="meta-label">Yth.</td>
+            <td class="meta-colon">:</td>
+            <td>Pimpinan / Manajemen PT. NOK Indonesia</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Dari</td>
+            <td class="meta-colon">:</td>
+            <td>HRD &amp; Administrasi Kehadiran</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Hal</td>
+            <td class="meta-colon">:</td>
+            <td>Rekapitulasi Laporan Kehadiran Karyawan Periode {{ $reportPeriod }}</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Tanggal</td>
+            <td class="meta-colon">:</td>
+            <td>{{ now()->translatedFormat('d F Y') }}</td>
+        </tr>
+    </table>
+
+    <p class="intro-text">
+        Menindaklanjuti pencatatan absensi harian melalui Sistem Kehadiran Terpadu PT. NOK Indonesia, dengan ini kami sampaikan laporan rekapitulasi kehadiran karyawan untuk periode bulan {{ $reportPeriod }} terhadap <strong>{{ $employees->count() }}</strong> karyawan sebagai berikut:
+    </p>
+
+    <table class="report-table">
         <thead>
             <tr>
-                <th>Karyawan</th>
-                <th>Hadir</th>
-                <th>Terlambat</th>
-                <th>Izin</th>
-                <th>Sakit</th>
-                <th>Alpa</th>
+                <th class="col-no">No</th>
+                <th>Nama Karyawan</th>
+                <th>NIP / Email</th>
+                <th class="col-num">Hadir</th>
+                <th class="col-num">Terlambat</th>
+                <th class="col-num">Izin</th>
+                <th class="col-num">Sakit</th>
+                <th class="col-num">Alpa</th>
             </tr>
         </thead>
         <tbody>
             @forelse($employees as $employee)
-                @php($counts = $employee->attendances->countBy('status'))
+                @php($counts = $employee->report_counts)
                 <tr>
-                    <td>
-                        <div class="employee-name">{{ $employee->name }}</div>
-                        <div class="employee-meta">{{ $employee->nip ?: $employee->email }}</div>
-                    </td>
-                    <td><span class="badge badge-success">{{ $counts->get('hadir', 0) }}</span></td>
-                    <td><span class="badge badge-warning">{{ $counts->get('terlambat', 0) }}</span></td>
-                    <td>{{ $counts->get('izin', 0) }}</td>
-                    <td>{{ $counts->get('sakit', 0) }}</td>
-                    <td>{{ $counts->get('alpa', 0) }}</td>
+                    <td class="col-no">{{ $loop->iteration }}</td>
+                    <td class="employee-name">{{ $employee->name }}</td>
+                    <td class="employee-meta">{{ $employee->nip ?: $employee->email }}</td>
+                    <td class="col-num">{{ $counts['hadir'] }}</td>
+                    <td class="col-num">{{ $counts['terlambat'] }}</td>
+                    <td class="col-num">{{ $counts['izin'] }}</td>
+                    <td class="col-num">{{ $counts['sakit'] }}</td>
+                    <td class="col-num">{{ $counts['alpa'] }}</td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="empty">Belum ada data karyawan.</td></tr>
+                <tr><td colspan="8" class="empty">Belum ada data karyawan.</td></tr>
             @endforelse
         </tbody>
     </table>
 
-    <div class="footer">Sistem Kehadiran Terpadu &middot; PT.NOK Indonesia</div>
+    <p class="closing-text">
+        Demikian laporan kehadiran ini kami sampaikan. Atas perhatian Bapak/Ibu kami ucapkan terima kasih.
+    </p>
+
+    <table class="signature-wrap">
+        <tr>
+            <td></td>
+            <td class="signature-box">
+                <div>Bekasi, {{ now()->translatedFormat('d F Y') }}</div>
+                <div>HRD PT. NOK Indonesia,</div>
+                <div class="signature-space"></div>
+                <div class="signature-name">{{ $printedBy }}</div>
+                <div class="signature-role">Sistem Kehadiran Terpadu</div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="page-footer">
+        Dokumen ini diterbitkan melalui Sistem Kehadiran Terpadu PT. NOK Indonesia &middot; Dicetak pada {{ now()->translatedFormat('d F Y, H:i') }} WIB
+    </div>
 </body>
 </html>
