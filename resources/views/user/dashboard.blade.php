@@ -2,6 +2,22 @@
 
 @section('title', 'Dashboard Karyawan')
 
+@push('styles')
+    <style>
+        .leave-upload-box {
+            background: color-mix(in srgb, var(--surface) 90%, var(--canvas));
+            border: 1px dashed rgba(23, 105, 194, .42);
+            border-radius: .85rem;
+            padding: .85rem;
+            transition: border-color .2s ease, background .2s ease;
+        }
+        .leave-upload-box:hover {
+            background: rgba(23, 105, 194, .05);
+            border-color: var(--nok-blue);
+        }
+    </style>
+@endpush
+
 @section('content')
 <div class="page-heading reveal">
     <div>
@@ -107,7 +123,7 @@
                 <small class="text-muted">{{ $hasCheckedInToday ? 'Setelah absen masuk, pengajuan hanya tersedia untuk Pulang Duluan.' : 'Pengajuan akan ditinjau oleh admin.' }}</small>
             </div>
         </div>
-        <form action="{{ route('leaves.store') }}" method="POST">@csrf
+        <form action="{{ route('leaves.store') }}" method="POST" enctype="multipart/form-data">@csrf
             <div class="mb-3">
                 <label class="form-label fw-semibold" for="type">Jenis pengajuan</label>
                 <select id="type" name="type" class="form-select @error('type') is-invalid @enderror" required>
@@ -125,6 +141,14 @@
                 <div class="col-sm-6 mb-3"><label class="form-label fw-semibold" for="end_date">Tanggal selesai</label><input id="end_date" type="date" name="end_date" value="{{ old('end_date', $hasCheckedInToday ? now()->toDateString() : '') }}" class="form-control @error('end_date') is-invalid @enderror" required>@error('end_date')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
             </div>
             <div class="mb-3"><label class="form-label fw-semibold" for="reason">Alasan</label><textarea id="reason" name="reason" rows="3" class="form-control @error('reason') is-invalid @enderror" placeholder="Jelaskan kebutuhan pengajuan Anda" required>{{ old('reason') }}</textarea>@error('reason')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="attachment">Lampiran file <span class="text-muted fw-normal">(opsional)</span></label>
+                <div class="leave-upload-box">
+                    <input id="attachment" type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.webp" class="form-control @error('attachment') is-invalid @enderror">
+                    <small class="text-muted d-block mt-2"><i class="bi bi-paperclip me-1"></i>Unggah surat keterangan atau bukti pendukung (PDF, JPG, PNG, WebP, maks. 2 MB).</small>
+                    @error('attachment')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                </div>
+            </div>
             <button class="btn btn-primary" type="submit"><i class="bi bi-send-fill me-1"></i>Kirim pengajuan</button>
         </form>
     </div></div></div>
@@ -142,11 +166,23 @@
 
 <section class="card mt-4 reveal"><div class="card-body p-4">
     <div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h5 fw-bold mb-0">Status pengajuan</h2><small class="text-muted">Pantau perkembangan izin, sakit, atau cuti Anda.</small></div><i class="bi bi-clipboard2-check text-primary fs-4"></i></div>
-    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Jenis</th><th>Periode</th><th>Alasan</th><th>Status</th></tr></thead><tbody>
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Jenis</th><th>Periode</th><th>Alasan</th><th>Lampiran</th><th>Status</th></tr></thead><tbody>
         @forelse($leaves as $leave)
-            <tr><td class="fw-semibold">{{ $leave->type_label }}</td><td>{{ \Carbon\Carbon::parse($leave->start_date)->translatedFormat('d F Y') }} – {{ \Carbon\Carbon::parse($leave->end_date)->translatedFormat('d F Y') }}</td><td>{{ $leave->reason }}</td><td><span class="badge text-bg-{{ $leave->status === 'approved' ? 'success' : ($leave->status === 'rejected' ? 'danger' : 'warning') }}">{{ $leave->status === 'pending' ? 'Menunggu' : ucfirst($leave->status) }}</span></td></tr>
+            <tr>
+                <td class="fw-semibold">{{ $leave->type_label }}</td>
+                <td>{{ \Carbon\Carbon::parse($leave->start_date)->translatedFormat('d F Y') }} – {{ \Carbon\Carbon::parse($leave->end_date)->translatedFormat('d F Y') }}</td>
+                <td>{{ $leave->reason }}</td>
+                <td>
+                    @if ($leave->attachment)
+                        <a href="{{ route('leaves.attachment', $leave) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary"><i class="bi bi-paperclip me-1"></i>Lihat file</a>
+                    @else
+                        <span class="text-muted">—</span>
+                    @endif
+                </td>
+                <td><span class="badge text-bg-{{ $leave->status === 'approved' ? 'success' : ($leave->status === 'rejected' ? 'danger' : 'warning') }}">{{ $leave->status === 'pending' ? 'Menunggu' : ucfirst($leave->status) }}</span></td>
+            </tr>
         @empty
-            <tr><td colspan="4" class="text-center text-muted py-5"><i class="bi bi-inbox d-block fs-3 mb-2"></i>Belum ada pengajuan.</td></tr>
+            <tr><td colspan="5" class="text-center text-muted py-5"><i class="bi bi-inbox d-block fs-3 mb-2"></i>Belum ada pengajuan.</td></tr>
         @endforelse
     </tbody></table></div>
 </div></section>

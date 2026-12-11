@@ -9,17 +9,18 @@ class Leave extends Model
 {
     use HasFactory;
 
-    public const TYPES = [
+    public const PRE_ENTRY_TYPES = [
         'izin' => 'Izin',
         'sakit' => 'Sakit',
         'cuti' => 'Cuti',
         'masuk_terlambat' => 'Masuk Terlambat',
-        'pulang_duluan' => 'Pulang Duluan',
     ];
 
     public const POST_ENTRY_TYPES = [
         'pulang_duluan' => 'Pulang Duluan',
     ];
+
+    public const TYPES = self::PRE_ENTRY_TYPES + self::POST_ENTRY_TYPES;
 
     protected $casts = [
         'start_date' => 'date',
@@ -38,7 +39,7 @@ class Leave extends Model
 
     public static function availableTypes(bool $hasCheckedInToday): array
     {
-        return $hasCheckedInToday ? self::POST_ENTRY_TYPES : self::TYPES;
+        return $hasCheckedInToday ? self::POST_ENTRY_TYPES : self::PRE_ENTRY_TYPES;
     }
 
     public function getTypeLabelAttribute(): string

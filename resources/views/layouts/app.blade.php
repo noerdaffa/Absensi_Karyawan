@@ -168,7 +168,7 @@
                 <a class="sidebar-link {{ request()->routeIs('karyawan.dashboard') ? 'active' : '' }}" href="{{ route('karyawan.dashboard') }}" title="Dashboard"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
                 <a class="sidebar-link" href="{{ route('karyawan.dashboard') }}#absensi-hari-ini" title="Absensi masuk"><i class="bi bi-box-arrow-in-right"></i><span>Absensi masuk</span></a>
                 <a class="sidebar-link" href="{{ route('karyawan.dashboard') }}#absensi-pulang" title="Absensi pulang"><i class="bi bi-box-arrow-right"></i><span>Absensi pulang</span></a>
-                <a class="sidebar-link" href="{{ route('karyawan.dashboard') }}#ajukan-izin" title="Ajukan izin atau cuti"><i class="bi bi-send-plus"></i><span>Ajukan izin / cuti</span></a>
+                <a class="sidebar-link" href="{{ route('karyawan.dashboard') }}#ajukan-izin" title="Ajukan Sesuatu"><i class="bi bi-send-plus"></i><span>Ajukan Sesuatu</span></a>
                 <a class="sidebar-link" href="{{ route('karyawan.dashboard') }}#riwayat-absensi" title="Riwayat absensi"><i class="bi bi-clock-history"></i><span>Riwayat absensi</span></a>
             @endif
         </nav>

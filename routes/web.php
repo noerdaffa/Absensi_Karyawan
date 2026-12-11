@@ -28,6 +28,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/cuti/{leave}/lampiran', [LeaveController::class, 'attachment'])->name('leaves.attachment');
 });
 
 Route::middleware(['auth', 'active', 'role:karyawan'])->group(function () {
